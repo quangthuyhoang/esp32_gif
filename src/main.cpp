@@ -10,6 +10,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include "Button2.h"
+#include <string>
 
 #define SCREEN_WIDTH 128 // OLED width,  in pixels
 #define SCREEN_HEIGHT 64 // OLED height, in pixels
@@ -17,7 +18,34 @@
 #define BUTTON_PIN_2 26 // BUTTON COUNTER PIN UP
 unsigned long lastCount = 0;
 const char* menuOptions[] = {"Menu Item 1", "Menu Item 2"};
+int menuLevel = 0; // 0 is top / root level and 1 is submenu / page to display
 int selectedOption = 1;
+
+// menu tree
+// struct TreeElement
+// {
+//   char* DisplayName;
+
+//   void (*Enter)(void);
+//   void (*MoveToPrevious)(void);
+//   void (*MoveToNext)(void);
+// };
+
+// class Menu 
+// {
+//   char* MenuNode;
+  
+//   void (*Enter)(void);
+//   void (*MoveToPrevious)(void);
+//   void (*MoveToNext)(void);
+// };
+// TODO: create menu structure
+// struct MenuItem : Menu
+// {
+//   char
+// };
+
+
 
 // create an OLED display object connected to I2C
 Adafruit_SSD1306 oled(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
@@ -52,11 +80,69 @@ void pressedDown(Button2& btn) {
     oled.setCursor(0, 10);
     Serial.println(selectedOption);
 
-    oled.println("esp32io.com"); // set text
+    oled.println("Menu Item 1"); // set text
     oled.println("Menu Item 2 <---"); // set text
     
     oled.display();  
+};
+
+void toggleMenu(Button2& btn) {
+/*
+ callback handler for button2 press 
+*/
+    Serial.println("pressed up");
+    selectedOption = (selectedOption - 1 + 2) % 2;
+
+    Serial.println(selectedOption);
+    if (menuLevel == 0) {
+      oled.clearDisplay(); // clear display
+      oled.setCursor(0, 10);
+      if (selectedOption == 1) {
+        oled.println("Menu Item 1"); // set text
+        oled.println("Menu Item 2 <---"); // set text
+      } else {
+        oled.println("Menu Item 1 <---"); // set text
+        oled.println("Menu Item 2"); // set text
+      }
+      oled.display();  
+    }
 }
+
+void pressToSelect(Button2 btn) {
+  /**
+   * callback handler for press to select
+  */
+  menuLevel = 1;
+  oled.clearDisplay(); // clear display
+  oled.setCursor(0, 10);
+  Serial.println(selectedOption);
+  oled.println("Display page for:");
+  oled.println(menuOptions[selectedOption]); // set text
+  oled.display();  
+};
+
+void holdToGoBack(Button2 btn) {
+  /**
+   * callback handler for hold to go back to top level
+  */
+  Serial.println("hold to go back");
+  if (menuLevel == 1) {
+    menuLevel = 0;
+    oled.clearDisplay(); // clear display
+    oled.setCursor(0, 10);
+    if (selectedOption == 1) {
+      oled.println("Menu Item 1"); // set text
+      oled.println("Menu Item 2 <---"); // set text
+    } else {
+      oled.println("Menu Item 1 <---"); // set text
+      oled.println("Menu Item 2"); // set text
+    }
+    oled.display();
+  } else {
+    menuLevel = 0;
+    Serial.println("We're already at the top level");
+  }
+};
 
 void setup() {
   Serial.begin(115200);
@@ -81,14 +167,16 @@ void setup() {
   oled.setTextSize(1);         // set text size
   oled.setTextColor(WHITE);    // set text color
   oled.setCursor(0, 10);       // set position to display
-  oled.println("esp32io.com"); // set text
+  oled.println("Menu Item 1"); // set text
   oled.println("Menu Item 2"); // set text
   oled.display();              // display on OLED
 
   upButton.begin(BUTTON_PIN_2);
   downButton.begin(BUTTON_PIN);
-  upButton.setTapHandler(pressedUp);
-  downButton.setTapHandler(pressedDown);
+  upButton.setTapHandler(toggleMenu);
+  // downButton.setTapHandler(pressedDown);
+  downButton.setTapHandler(pressToSelect);
+  downButton.setLongClickHandler(holdToGoBack);
 }
 
 void loop() {

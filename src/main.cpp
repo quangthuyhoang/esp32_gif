@@ -11,6 +11,7 @@
 #include <Adafruit_SSD1306.h>
 #include "Button2.h"
 #include <string>
+#include "gif.h"
 
 #define SCREEN_WIDTH 128 // OLED width,  in pixels
 #define SCREEN_HEIGHT 64 // OLED height, in pixels
@@ -44,13 +45,57 @@ int selectedOption = 1;
 // {
 //   char
 // };
-
+#define LOGO_HEIGHT   16
+#define LOGO_WIDTH    16
 
 
 // create an OLED display object connected to I2C
 Adafruit_SSD1306 oled(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
-// ezButton upButton(BUTTON_PIN);  // create ezButton object that attach to the ESP32 pin GPIO27
-// ezButton downButton(BUTTON_PIN_2);  // create ezButton object that attach to the ESP32 pin GPIO2
+
+
+void drawGifAnimation(void) {
+  // loop through list of gif images
+ // Clear the buffer.
+  oled.clearDisplay();
+  
+  // Draw bitmap on the screen
+  oled.drawBitmap(0, 0, bd1, 128, 64, 1);
+  oled.display();
+  delay(200);
+
+    // Clear the buffer.
+  oled.clearDisplay();
+  
+  // Draw bitmap on the screen
+  oled.drawBitmap(0, 0, bd2, 128, 64, 1);
+  oled.display();
+  delay(200);
+
+    // Clear the buffer.
+  oled.clearDisplay();
+  
+  // Draw bitmap on the screen
+  oled.drawBitmap(0, 0, bd3, 128, 64, 1);
+  oled.display();
+  delay(200);
+  
+    // Clear the buffer.
+  oled.clearDisplay();
+  
+  // Draw bitmap on the screen
+  oled.drawBitmap(0, 0, bd4, 128, 64, 1);
+  oled.display();
+  delay(200);
+
+    // Clear the buffer.
+  oled.clearDisplay();
+  
+  // Draw bitmap on the screen
+  oled.drawBitmap(0, 0, bd5, 128, 64, 1);
+  oled.display();
+  delay(200);
+}
+
 Button2 upButton;  // create Button2 object that attach to the ESP32 pin GPIO27
 Button2 downButton;  // create Button2 object that attach to the ESP32 pin GPIO2
 
@@ -116,8 +161,12 @@ void pressToSelect(Button2 btn) {
   oled.clearDisplay(); // clear display
   oled.setCursor(0, 10);
   Serial.println(selectedOption);
-  oled.println("Display page for:");
-  oled.println(menuOptions[selectedOption]); // set text
+  if (selectedOption == 1) {
+    drawGifAnimation();
+  } else {
+    oled.println("Display page for:");
+    oled.println(menuOptions[selectedOption]); // set text
+  }
   oled.display();  
 };
 

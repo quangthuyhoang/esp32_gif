@@ -53,84 +53,19 @@ int selectedOption = 1;
 Adafruit_SSD1306 oled(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 
 
-void drawGifAnimation(void) {
+void drawGifAnimationLoop(void) {
   // loop through list of gif images
- // Clear the buffer.
-  oled.clearDisplay();
-  
-  // Draw bitmap on the screen
-  oled.drawBitmap(0, 0, bd1, 128, 64, 1);
-  oled.display();
-  delay(200);
-
+  for (int i = 0; i < sizeof(gif_animation) / sizeof(int); i++) {
     // Clear the buffer.
-  oled.clearDisplay();
-  
-  // Draw bitmap on the screen
-  oled.drawBitmap(0, 0, bd2, 128, 64, 1);
-  oled.display();
-  delay(200);
-
-    // Clear the buffer.
-  oled.clearDisplay();
-  
-  // Draw bitmap on the screen
-  oled.drawBitmap(0, 0, bd3, 128, 64, 1);
-  oled.display();
-  delay(200);
-  
-    // Clear the buffer.
-  oled.clearDisplay();
-  
-  // Draw bitmap on the screen
-  oled.drawBitmap(0, 0, bd4, 128, 64, 1);
-  oled.display();
-  delay(200);
-
-    // Clear the buffer.
-  oled.clearDisplay();
-  
-  // Draw bitmap on the screen
-  oled.drawBitmap(0, 0, bd5, 128, 64, 1);
-  oled.display();
-  delay(200);
-}
-
+    oled.clearDisplay();
+    // Draw bitmap on the screen
+    oled.drawBitmap(0, 0, gif_animation[i], 128, 64, 1);
+    oled.display();
+    delay(200);
+  } 
+};
 Button2 upButton;  // create Button2 object that attach to the ESP32 pin GPIO27
 Button2 downButton;  // create Button2 object that attach to the ESP32 pin GPIO2
-
-void pressedUp(Button2& btn) {
-/*
- callback handler for button2 press 
-*/
-    Serial.println("pressed up");
-    selectedOption = (selectedOption - 1 + 2) % 2;
-    oled.clearDisplay(); // clear display
-    oled.setCursor(0, 10);
-    Serial.println(selectedOption);
-
-    oled.println("esp32io.com <---"); // set text
-    oled.println("Menu Item 2"); // set text
-    
-    oled.display();  
-}
-void pressedDown(Button2& btn) {
-/*
- callback handler for button2 press 
-*/
-    Serial.println("pressed down");
-    selectedOption = (selectedOption - 1 + 2) % 2;
-
-    oled.clearDisplay(); // clear display
-    oled.setCursor(0, 10);
-    Serial.println(selectedOption);
-
-    oled.println("Menu Item 1"); // set text
-    oled.println("Menu Item 2 <---"); // set text
-    
-    oled.display();  
-};
-
 void toggleMenu(Button2& btn) {
 /*
  callback handler for button2 press 
@@ -162,7 +97,7 @@ void pressToSelect(Button2 btn) {
   oled.setCursor(0, 10);
   Serial.println(selectedOption);
   if (selectedOption == 1) {
-    drawGifAnimation();
+    drawGifAnimationLoop();
   } else {
     oled.println("Display page for:");
     oled.println(menuOptions[selectedOption]); // set text
